@@ -1,0 +1,110 @@
+@startuml
+!theme plain
+left to right direction
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam rectangleBorderColor #378ADD
+skinparam rectangleBackgroundColor #E6F1FB
+skinparam componentBorderColor #185FA5
+skinparam componentBackgroundColor #B5D4F4
+skinparam databaseBorderColor #0C447C
+skinparam databaseBackgroundColor #85B7EB
+skinparam arrowColor #1D9E75
+skinparam arrowThickness 1.5
+
+title Centralized Cloud SQL Architecture
+
+rectangle "App Project: InvoiceFlow" as PA {
+  component "Cloud Run\nInvoiceFlow API" as CRA
+  component "SQL Auth Proxy" as SQPA
+  component "VPC-A\n10.0.1.0/24\nPrivate Service Connect" as VPCA
+}
+
+rectangle "App Project: TrackMate" as PB {
+  component "Cloud Run\nTrackMate API" as CRB
+  component "SQL Auth Proxy" as SQPB
+  component "VPC-B\n10.0.2.0/24\nPrivate Service Connect" as VPCB
+}
+
+rectangle "App Project: EduPortal" as PC {
+  component "Cloud Run\nEduPortal API" as CRC
+  component "SQL Auth Proxy" as SQPC
+  component "VPC-C\n10.0.3.0/24\nPrivate Service Connect" as VPCC
+}
+
+rectangle "App Project: ScheduleIQ" as PD {
+  component "Cloud Run\nScheduleIQ API" as CRD
+  component "SQL Auth Proxy" as SQPD
+  component "VPC-D\n10.0.4.0/24\nPrivate Service Connect" as VPCD
+}
+
+rectangle "Shared Resource Project: core-db-host\n[No public IP - Private access only]" as HOST {
+
+  component "Cloud SQL PostgreSQL 15\nPrivate IP only · No public IP" as CSQL
+
+  rectangle "Logical Databases" as LOGDB {
+    database "invoiceflow_db" as DB1
+    database "trackmate_db" as DB2
+    database "eduportal_db" as DB3
+    database "scheduleiq_db" as DB4
+  }
+
+  rectangle "IAM + Access Controls" as IAM {
+    component "IAM per DB\n(least privilege)" as IAMDB
+    component "Cloud SQL\nAuth Proxy" as AUTHP
+  }
+
+  rectangle "Network Controls" as NETC {
+    component "Private Service Connect" as PSC
+  }
+
+  component "[PUBLIC IP: DISABLED]" as NOIP
+}
+
+VPCA --> PSC : private
+VPCB --> PSC : private
+VPCC --> PSC : private
+VPCD --> PSC : private
+
+PSC --> CSQL
+
+CSQL --> DB1
+CSQL --> DB2
+CSQL --> DB3
+CSQL --> DB4
+
+CRA --> SQPA
+SQPA --> VPCA
+CRB --> SQPB
+SQPB --> VPCB
+CRC --> SQPC
+SQPC --> VPCC
+CRD --> SQPD
+SQPD --> VPCD
+
+note right of DB1
+  invoiceflow_user
+  GRANT on invoiceflow_db only
+end note
+
+note right of DB2
+  trackmate_user
+  GRANT on trackmate_db only
+end note
+
+note right of DB3
+  eduportal_user
+  GRANT on eduportal_db only
+end note
+
+note right of DB4
+  scheduleiq_user
+  GRANT on scheduleiq_db only
+end note
+
+legend right
+  Green arrow = Private VPC path
+endlegend
+
+@enduml

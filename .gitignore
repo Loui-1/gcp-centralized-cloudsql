@@ -1,0 +1,21 @@
+# Credentials — never commit these
+*.json
+*-key.json
+service-account*.json
+
+# Environment files
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+
+# Terraform (for future use)
+*.tfstate
+*.tfstate.backup
+.terraform/
