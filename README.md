@@ -95,4 +95,4 @@ psql -f sql/isolation.sql
 
 ## Diagram
 
-See [`diagrams/architecture.puml`](diagrams/architecture.puml) — open with any PlantUML renderer or paste into [plantuml.com](https://www.plantuml.com/plantuml/uml/).
+See [`diagrams/architecture.puml`](diagrams/architecture.puml) — open with draw.io
